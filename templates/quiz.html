@@ -1,0 +1,115 @@
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Career Quiz</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1>✨ Career Personality Quiz ✨</h1>
+    <p>
+  Logged in as: <strong>{{ username }}</strong>
+  <a href="{{ url_for('logout') }}" style="color:#fff; margin-left:12px; font-size:14px;">(Logout)</a>
+
+  {# show dashboard link only when admin is logged in #}
+  {% if username == 'admin' %}
+    <a href="{{ url_for('dashboard') }}" style="color:#fff; margin-left:18px; font-size:14px; text-decoration:underline;">
+      Go to Dashboard
+    </a>
+  {% endif %}
+</p>
+
+
+        <form action="/result" method="POST">
+
+    <div class="question-box">
+    <label>1. What do you enjoy the most?</label><br>
+    <input type="radio" name="q1" value="coding"> Building apps / coding<br>
+    <input type="radio" name="q1" value="design"> Designing creative visuals<br>
+    <input type="radio" name="q1" value="management"> Leading teams<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>2. What describes you the best?</label><br>
+    <input type="radio" name="q2" value="logic"> Logical thinker<br>
+    <input type="radio" name="q2" value="visual"> Visual / imaginative<br>
+    <input type="radio" name="q2" value="team"> Team player<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>3. Which area excites you more?</label><br>
+    <input type="radio" name="q3" value="tech"> Technology & coding<br>
+    <input type="radio" name="q3" value="creativity"> Creativity & art<br>
+    <input type="radio" name="q3" value="leadership"> Leading & organizing<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>4. What would you rather do?</label><br>
+    <input type="radio" name="q4" value="build"> Build a system/app<br>
+    <input type="radio" name="q4" value="draw"> Design posters & interfaces<br>
+    <input type="radio" name="q4" value="guide"> Guide a team<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>5. What skill do you prefer?</label><br>
+    <input type="radio" name="q5" value="debug"> Debugging & fixing code<br>
+    <input type="radio" name="q5" value="aesthetic"> Creating aesthetic visuals<br>
+    <input type="radio" name="q5" value="planning"> Planning & organizing<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>6. What do you enjoy the most?</label><br>
+    <input type="radio" name="q6" value="analysis"> Analysis & problem solving<br>
+    <input type="radio" name="q6" value="creativity2"> Artistic creativity<br>
+    <input type="radio" name="q6" value="decision"> Decision making<br><br>
+    </div>
+
+    <!-- FIXED NAMES START HERE -->
+    <div class="question-box">
+    <label>7. What activities energize you?</label><br>
+    <input type="radio" name="q7" value="tech"> Building or fixing something logical<br>
+    <input type="radio" name="q7" value="creative"> Expressing myself creatively<br>
+    <input type="radio" name="q7" value="social"> Meeting people and communicating<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>8. Which role fits you best?</label><br>
+    <input type="radio" name="q8" value="tech"> Problem solver<br>
+    <input type="radio" name="q8" value="creative"> Imaginator & innovator<br>
+    <input type="radio" name="q8" value="social"> Supportive leader<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>9. What work environment do you enjoy?</label><br>
+    <input type="radio" name="q9" value="tech"> Calm workspace with screens & tools<br>
+    <input type="radio" name="q9" value="creative"> Inspiring visual workspace<br>
+    <input type="radio" name="q9" value="social"> Energetic group environment<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>10. What motivates you the most?</label><br>
+    <input type="radio" name="q10" value="tech"> Solving problems with tech<br>
+    <input type="radio" name="q10" value="creative"> Creating something meaningful<br>
+    <input type="radio" name="q10" value="social"> Impacting people positively<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>11. Which describes you best?</label><br>
+    <input type="radio" name="q11" value="tech"> Analytical & logical thinker<br>
+    <input type="radio" name="q11" value="creative"> Imaginative & expressive<br>
+    <input type="radio" name="q11" value="social"> Empathetic & communicative<br><br>
+    </div>
+
+    <div class="question-box">
+    <label>12. What would you learn instantly if possible?</label><br>
+    <input type="radio" name="q12" value="tech"> AI, cybersecurity, full-stack<br>
+    <input type="radio" name="q12" value="creative"> Animation, filmmaking, UI/UX<br>
+    <input type="radio" name="q12" value="social"> Public speaking, marketing<br><br>
+    </div>
+
+    <button type="submit" class="submit-btn">Submit</button>
+</form>
+</div>
+</body>
+</html>
+

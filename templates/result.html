@@ -1,0 +1,61 @@
+<html>
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Result</title>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Your Recommended Career 🎉</h1>
+
+        <div class="result-box">
+            <h2>{{ career }}</h2>
+        </div>
+
+        <!-- Career Explanation -->
+        <div class="career-explanation">
+            <h3>Why this career suits you ✨</h3>
+            <p>
+                {% if career == "Software Developer" %}
+                    You have strong logical thinking, love solving problems, and enjoy working with technology. 
+                    Your analytical mindset and attention to detail make you a great fit for building software.
+                
+                {% elif career == "UI/UX Designer" %}
+                    You are imaginative, creative, and visually expressive. You think from the user's perspective 
+                    and enjoy designing beautiful, meaningful experiences.
+                
+                {% elif career == "Project Manager" %}
+                    You show natural leadership, communication, and decision-making skills. You like guiding 
+                    others, organizing work, and planning tasks efficiently.
+                
+                {% elif career == "Data Scientist" %}
+                    You are analytical, logical, and curious. You enjoy understanding patterns, working with data, 
+                    and discovering insights that solve real-world problems.
+                
+                {% elif career == "Cybersecurity Analyst" %}
+                    You are detail-oriented, logical, and risk-aware. You think critically, spot vulnerabilities, 
+                    and enjoy protecting systems from threats.
+                
+                {% else %}
+                    Based on your answers, this is the best matching career recommendation for you.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Personality Traits -->
+        <div class="traits-section">
+            <h3>Your Dominant Personality Traits 🌟</h3>
+            <ul>
+                {% for trait in traits %}
+                    <li>{{ trait | capitalize }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <br>
+        <a href="/quiz" class="retake-btn">Retake Quiz</a>
+
+    </div>
+</body>
+</html>

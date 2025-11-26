@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dashboard - Career Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* small table styles to ensure readability on top of your theme */
+        .panel { background: rgba(255,255,255,0.04); padding: 20px; border-radius: 12px; margin: 20px auto; max-width: 900px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        th { font-weight: 700; }
+        .stat { display:inline-block; padding: 12px 18px; margin-right: 12px; border-radius:10px; background: rgba(255,255,255,0.03);}
+        .small {font-size: 14px; color: #ddd;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+
+        <div class="panel">
+            <h2>Summary</h2>
+            <p class="small">Total submissions: <strong>{{ total_submissions }}</strong></p>
+            <div>
+                <div class="stat">
+                    <strong>Software Developer</strong><br>
+                    <span class="small">{{ career_counts.get('Software Developer', 0) }}</span>
+                </div>
+                <div class="stat">
+                    <strong>UI/UX Designer</strong><br>
+                    <span class="small">{{ career_counts.get('UI/UX Designer', 0) }}</span>
+                </div>
+                <div class="stat">
+                    <strong>Project Manager</strong><br>
+                    <span class="small">{{ career_counts.get('Project Manager', 0) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Recent Submissions (latest 10)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Career</th>
+                        <th>Submitted At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in recent %}
+                    <tr>
+                        <td>{{ row['id'] }}</td>
+                        <td>{{ row['username'] }}</td>
+                        <td>{{ row['career'] }}</td>
+                        <td>{{ row['created_at'] }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4">No submissions yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="retake-btn">Logout</a>
+        <a href="{{ url_for('home') }}" style="color:#ddd; margin-left:12px;">Back to Home</a>
+    </div>
+</body>
+</html>
