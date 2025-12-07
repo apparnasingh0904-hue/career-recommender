@@ -1,12 +1,12 @@
 import sqlite3
+import os
 from flask import g
 
-DB_NAME = "career.db"
+DB_PATH = os.path.join(os.path.dirname(__file__), "career.db")
 
 def get_db():
     if "db" not in g:
-        # connect and return a connection per request (Flask g)
-        g.db = sqlite3.connect(DB_NAME)
+        g.db = sqlite3.connect(DB_PATH)
         g.db.row_factory = sqlite3.Row
     return g.db
 

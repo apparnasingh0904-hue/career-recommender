@@ -1,21 +1,26 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"> 
-     <title>Career Recommender</title>
+    <meta charset="UTF-8">
+    <title>Career Recommender</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 
 <body>
-    <div class="container">
-        <h1>Find Your Ideal Career Path 🚀</h1>
-        <p>Take a short personality quiz and discover what career suits you best!</p>
-        <a href="/login" class="start-btn">Start Quiz</a>
-        <p style="font-size:14px; color:#ddd;">
-    For demo: login as <strong>admin</strong> (on the login page) to view the dashboard.
-</p>
 
+<!-- floating fantasy blobs -->
+<div class="blob b1"></div>
+<div class="blob b2"></div>
 
+<div class="hero-wrap">
+    <div class="glass hero-card">
+        <h1 class="title">Career Recommender</h1>
+        <p class="subtitle">Discover your path through a magical personality journey ✨</p>
+
+        <a href="/login" class="btn primary">Get Started</a>
+        <a href="https://github.com" class="btn secondary" target="_blank">View on GitHub</a>
     </div>
+</div>
+
 </body>
 </html>
-
-

@@ -1,181 +1,173 @@
-from flask import Flask, render_template, request, session, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash
 from database import get_db, close_db
+import bcrypt
+import os
 
-app = Flask(__name__, template_folder="templates")
-# use a constant secret key for local testing; change to a secure random value in production
-app.secret_key = "replace_this_with_a_random_secret_for_local_dev"
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "fallback_local_key")
 
-# close DB automatically after request
+# Close DB after each request
 app.teardown_appcontext(close_db)
 
-
+# ---------------- HOME ----------------
 @app.route("/")
 def home():
-    # show the home page (user clicks Start -> goes to /login)
     return render_template("index.html")
 
+# ---------------- REGISTER ----------------
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip().lower()
+        password = request.form.get("password", "").strip()
 
+        if not username or not password:
+            flash("Please fill all fields!")
+            return redirect("/register")
+
+        password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
+
+        db = get_db()
+        try:
+            db.execute(
+                "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                (username, password_hash)
+            )
+            db.commit()
+        except Exception as e:
+            print("REGISTER ERROR:", e)
+            flash("Username already exists!")
+            return redirect("/register")
+
+        flash("Account created! Please login.")
+        return redirect("/login")
+
+    return render_template("register.html")
+
+# ---------------- LOGIN ----------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
-        if not username:
-            username = "Guest"
-        session["username"] = username
-        return redirect(url_for("quiz"))
+        username = request.form.get("username", "").strip().lower()
+        password = request.form.get("password", "").strip()
+
+        # ---------------- ADMIN LOGIN ----------------
+        if username == "admin" and password == "admin123":
+            session["username"] = "admin"
+            return redirect("/dashboard")
+
+        db = get_db()
+        user = db.execute(
+            "SELECT * FROM users WHERE username = ?", (username,)
+        ).fetchone()
+
+        if not user:
+            flash("User not found. Please register first.")
+            return redirect("/register")
+
+        stored_hash = user["password_hash"]
+
+        if bcrypt.checkpw(password.encode(), stored_hash):
+            session["username"] = username
+            return redirect("/quiz")
+
+        flash("Incorrect password!")
+        return redirect("/login")
+
     return render_template("login.html")
 
-
-@app.route("/logout")
-def logout():
-    session.pop("username", None)
-    return redirect(url_for("home"))
-
-
+# ---------------- QUIZ ----------------
 @app.route("/quiz")
 def quiz():
-    # require a username in session
-    if not session.get("username"):
-        return redirect(url_for("login"))
-    return render_template("quiz.html", username=session.get("username"))
+    if "username" not in session:
+        return redirect("/login")
 
+    from logic.questions import questions, options
 
-@app.route("/result", methods=["POST"])
-def result():
-    """
-    Collect answers -> compute trait scores -> compute career scores -> save result -> show result + top traits
-    """
-    username = session.get("username", "Guest")
-    # collect 12 answers safely (empty string when not provided)
-    answers = [request.form.get(f"q{i}", "") for i in range(1, 13)]
-
-    # ---------- TRAIT MAPPING ----------
-    # map each possible answer value to one or more personality traits
-    traits_mapping = {
-        "coding": ["logical", "tech-minded", "problem-solving"],
-        "logic": ["logical", "analytical"],
-        "tech": ["tech-minded", "problem-solving"],
-        "build": ["logical", "problem-solving"],
-
-        "debug": ["detail-oriented", "problem-solving"],
-        "analysis": ["analytical", "research-driven"],
-
-        "design": ["creative", "visual-thinking"],
-        "visual": ["creative", "imaginative"],
-        "creativity": ["creative"],
-        "creativity2": ["creative", "imaginative"],
-        "creative": ["creative", "imaginative"],
-        "draw": ["visual-thinking", "creative"],
-        "aesthetic": ["visual-thinking"],
-
-        "management": ["leadership", "organized"],
-        "team": ["social", "leadership"],
-        "leadership": ["leadership", "organized"],
-        "guide": ["leadership", "social"],
-        "planning": ["organized", "detail-oriented"],
-        "decision": ["leadership", "risk-aware"],
-        "social": ["social", "communication"],
-        "support": ["social", "empathetic"],
-    }
-
-    # ---------- CALCULATE TRAIT SCORES ----------
-    traits_scores = {}
-    for ans in answers:
-        ans_norm = (ans or "").strip().lower()
-        if ans_norm in traits_mapping:
-            for trait in traits_mapping[ans_norm]:
-                traits_scores[trait] = traits_scores.get(trait, 0) + 1
-
-    # ---------- CAREER REQUIREMENTS (5 careers) ----------
-    career_trait_requirements = {
-        "Software Developer": ["logical", "tech-minded", "problem-solving", "detail-oriented"],
-        "UI/UX Designer": ["creative", "imaginative", "visual-thinking"],
-        "Project Manager": ["leadership", "organized", "social"],
-        "Data Scientist": ["analytical", "logical", "research-driven"],
-        "Cybersecurity Analyst": ["detail-oriented", "risk-aware", "logical"],
-    }
-
-    # ---------- SCORE EACH CAREER ----------
-    career_scores = {}
-    for career, required_traits in career_trait_requirements.items():
-        score = 0
-        for trait in required_traits:
-            score += traits_scores.get(trait, 0)
-        career_scores[career] = score
-
-    # ---------- HANDLE TIES & edge cases ----------
-    # If all career scores are zero (no recognized answers), fallback to Undecided
-    if all(v == 0 for v in career_scores.values()):
-        recommended_career = "Undecided — try the quiz again!"
-    else:
-        # choose the career with the highest score
-        # In case of ties, max() picks the first max; you can improve tie-breaking later.
-        recommended_career = max(career_scores, key=career_scores.get)
-
-    # ---------- TOP PERSONALITY TRAITS ----------
-    # Sort trait keys by score desc and pick top 3 (if available)
-    top_traits = sorted(traits_scores, key=traits_scores.get, reverse=True)[:3]
-
-    # ---------- SAVE TO DATABASE ----------
-    db = get_db()
-    cursor = db.cursor()
-    cursor.execute("""
-        INSERT INTO results (
-            username, q1, q2, q3, q4, q5, q6,
-            q7, q8, q9, q10, q11, q12,
-            career
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, [username] + answers + [recommended_career])
-    db.commit()
-
-    # ---------- RENDER RESULT PAGE ----------
     return render_template(
-        "result.html",
-        career=recommended_career,
-        traits=top_traits,
-        username=username
+        "quiz.html",
+        username=session["username"],
+        questions=questions,
+        options=options
     )
 
+# ---------------- RESULT ----------------
+@app.route("/result", methods=["POST"])
+def result():
+    if "username" not in session:
+        return redirect("/login")
 
+    from logic.scoring import traits_mapping, career_trait_requirements
+
+    answers = [request.form.get(f"q{i}", "") for i in range(1, 13)]
+
+    # Trait scoring
+    trait_score = {}
+    for ans in answers:
+        if ans in traits_mapping:
+            for trait in traits_mapping[ans]:
+                trait_score[trait] = trait_score.get(trait, 0) + 1
+
+    # Career scoring
+    career_scores = {
+        career: sum(trait_score.get(t, 0) for t in needed)
+        for career, needed in career_trait_requirements.items()
+    }
+
+    recommended = max(career_scores, key=career_scores.get)
+
+    # Sort top traits
+    sorted_traits = sorted(trait_score, key=trait_score.get, reverse=True)
+    top_traits = sorted_traits[:3]
+
+    # Save to DB
+    db = get_db()
+    db.execute("""
+        INSERT INTO results (
+            username, q1, q2, q3, q4, q5, q6,
+            q7, q8, q9, q10, q11, q12, career
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, [session["username"]] + answers + [recommended])
+    db.commit()
+
+    return render_template(
+        "result.html",
+        username=session["username"],
+        career=recommended,
+        traits=top_traits
+    )
+
+# ---------------- ADMIN DASHBOARD ----------------
 @app.route("/dashboard")
 def dashboard():
-    # debug log in console to inspect session while testing
-    print("DEBUG /dashboard session:", dict(session))
-
-    # require admin identity for dashboard access (simple approach)
     if session.get("username") != "admin":
-        flash("Dashboard is for admin only. Login as 'admin' to view it.")
-        return redirect(url_for("home"))
+        flash("Only admin can access the dashboard.")
+        return redirect("/login")
 
     db = get_db()
-    cursor = db.cursor()
+    career_counts = db.execute(
+        "SELECT career, COUNT(*) AS count FROM results GROUP BY career"
+    ).fetchall()
 
-    # aggregated counts per career
-    cursor.execute("SELECT career, COUNT(*) as count FROM results GROUP BY career")
-    counts = cursor.fetchall()
-    career_counts = {row["career"]: row["count"] for row in counts}
+    recent = db.execute(
+        "SELECT * FROM results ORDER BY created_at DESC LIMIT 10"
+    ).fetchall()
 
-    # recent submissions (last 10)
-    cursor.execute("SELECT id, username, career, created_at FROM results ORDER BY datetime(created_at) DESC LIMIT 10")
-    recent = cursor.fetchall()
-
-    # total submissions
-    cursor.execute("SELECT COUNT(*) as total FROM results")
-    total_row = cursor.fetchone()
-    total_submissions = total_row["total"] if total_row else 0
+    total = db.execute("SELECT COUNT(*) AS total FROM results").fetchone()["total"]
 
     return render_template(
         "dashboard.html",
         career_counts=career_counts,
         recent=recent,
-        total_submissions=total_submissions
+        total_submissions=total
     )
 
+# ---------------- LOGOUT ----------------
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/")
 
-@app.route("/whoami")
-def whoami():
-    return f"session username = {session.get('username', '---not set---')}"
-
-
+# ---------------- RUN ----------------
 if __name__ == "__main__":
     app.run(debug=True)

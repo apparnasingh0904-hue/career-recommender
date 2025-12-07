@@ -1,7 +1,18 @@
 import sqlite3
+import os
 
-conn = sqlite3.connect("career.db")
+DB_PATH = os.path.join(os.path.dirname(__file__), "career.db")
+
+conn = sqlite3.connect(DB_PATH)
 cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE,
+    password_hash BLOB
+)
+""")
 
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS results (
@@ -16,4 +27,5 @@ CREATE TABLE IF NOT EXISTS results (
 
 conn.commit()
 conn.close()
-print("Table created successfully!")
+
+print("Database initialized ✔")

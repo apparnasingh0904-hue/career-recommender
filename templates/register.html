@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<div class="auth-layout">
+    <div class="glass auth-card">
+        
+        <h2 class="title">Create Account</h2>
+
+        <form method="POST" action="/register">
+
+            <div class="form-row">
+                <input type="text" name="username" class="input" placeholder="Username">
+            </div>
+
+            <div class="form-row">
+                <input type="password" name="password" class="input" placeholder="Password">
+            </div>
+
+            <button class="btn primary" style="width:100%; justify-content:center;">
+                Register
+            </button>
+        </form>
+
+        <p style="margin-top:14px; color:var(--muted); text-align:center;">
+            Already have an account? 
+            <a href="/login" style="color:var(darkblue); font-weight:600;">
+                Login here
+            </a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

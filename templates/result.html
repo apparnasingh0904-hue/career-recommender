@@ -1,61 +1,46 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <title>Your Result</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <title>Result</title>
+
 </head>
 
 <body>
-    <div class="container">
 
-        <h1>Your Recommended Career 🎉</h1>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
 
-        <div class="result-box">
-            <h2>{{ career }}</h2>
+<div class="auth-layout">
+    <div class="glass result-card">
+
+        <div class="confetti">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span>
         </div>
 
-        <!-- Career Explanation -->
-        <div class="career-explanation">
-            <h3>Why this career suits you ✨</h3>
-            <p>
-                {% if career == "Software Developer" %}
-                    You have strong logical thinking, love solving problems, and enjoy working with technology. 
-                    Your analytical mindset and attention to detail make you a great fit for building software.
-                
-                {% elif career == "UI/UX Designer" %}
-                    You are imaginative, creative, and visually expressive. You think from the user's perspective 
-                    and enjoy designing beautiful, meaningful experiences.
-                
-                {% elif career == "Project Manager" %}
-                    You show natural leadership, communication, and decision-making skills. You like guiding 
-                    others, organizing work, and planning tasks efficiently.
-                
-                {% elif career == "Data Scientist" %}
-                    You are analytical, logical, and curious. You enjoy understanding patterns, working with data, 
-                    and discovering insights that solve real-world problems.
-                
-                {% elif career == "Cybersecurity Analyst" %}
-                    You are detail-oriented, logical, and risk-aware. You think critically, spot vulnerabilities, 
-                    and enjoy protecting systems from threats.
-                
-                {% else %}
-                    Based on your answers, this is the best matching career recommendation for you.
-                {% endif %}
-            </p>
-        </div>
+        <h2 class="title">Your Recommended Career</h2>
 
-        <!-- Personality Traits -->
-        <div class="traits-section">
-            <h3>Your Dominant Personality Traits 🌟</h3>
-            <ul>
-                {% for trait in traits %}
-                    <li>{{ trait | capitalize }}</li>
-                {% endfor %}
-            </ul>
-        </div>
+        <p class="result-career">{{ career }}</p>
 
-        <br>
-        <a href="/quiz" class="retake-btn">Retake Quiz</a>
+
+        <div>
+            <h3 class="subtitle">Top Traits</h3>
+<div class="traits-list">
+    {% for t in traits %}
+        <div class="glass trait-pill">{{ t }}</div>
+    {% endfor %}
+</div>
+
+        
+
+        <a href="/quiz" class="btn primary" style="margin-top:18px;">Retake Quiz</a>
+        <a href="/logout" class="btn secondary" style="margin-top:8px;">Logout</a>
 
     </div>
+</div>
+
 </body>
 </html>
